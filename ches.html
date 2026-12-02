@@ -101,6 +101,20 @@
   .send:focus-visible { outline: 3px solid var(--peach); outline-offset: 3px; }
   .send svg { width: 22px; height: 22px; fill: currentColor; }
   .note { color: var(--muted); font-size: .88rem; margin: 14px 0 0; text-align: center; }
+  .register {
+    display: block;
+    width: 100%;
+    margin-top: 16px;
+    font: inherit; font-weight: 600; font-size: 1.05rem;
+    text-align: center; text-decoration: none;
+    color: #1f1313; background: var(--peach);
+    border-radius: 14px;
+    padding: 15px 18px;
+    transition: filter .15s;
+  }
+  .register:hover { filter: brightness(1.08); }
+  .register:focus-visible { outline: 3px solid var(--peach); outline-offset: 3px; }
+  .or { text-align: center; color: var(--muted); font-size: .9rem; margin: 22px 0 0; }
   footer { margin-top: 22px; color: var(--muted); font-size: .88rem; text-align: center; }
   footer a { color: var(--peach); }
 </style>
@@ -156,6 +170,11 @@
     </button>
     <p class="note">Vous serez redirigé vers WhatsApp pour envoyer votre message.</p>
   </div>
+
+  <p class="or">Vous souhaitez déposer une demande ?</p>
+  <a class="register" href="https://serveur01.ccngroupe.com/sng@gestion/demandes_publique.php" target="_blank" rel="noopener">
+    S’inscrire en ligne
+  </a>
 
   <footer>
     Du lundi au vendredi, 9h00 – 17h00 · <a href="https://ches-sai.sn/">ches-sai.sn</a>
