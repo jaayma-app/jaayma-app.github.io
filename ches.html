@@ -221,7 +221,7 @@
   document.getElementById("send").addEventListener("click", () => {
     const name = nameBox.value.trim();
     let text = msgBox.value.trim() || "Je souhaite avoir des informations.";
-    const greeting = name ? "Bonjour, je suis " + name + ". " : "Bonjour, ";
+    const greeting = name ? "Bonjour, je suis " + name + ". Je viens de voir votre campagne publicitaire YouTube publiée par Hassane. " : "Bonjour, je viens de voir votre campagne publicitaire YouTube publiée par Hassane. ";
     text = greeting + (name ? "" : text.charAt(0).toLowerCase() + text.slice(1)) + (name ? text : "");
     const url = "https://wa.me/" + PHONE_NUMBER + "?text=" + encodeURIComponent(text);
     window.location.href = url;
