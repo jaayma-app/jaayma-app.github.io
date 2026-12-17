@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SetSet — Sparkling Spaces, Trusted Professionals</title>
+  <meta name="description" content="SetSet connects homes and businesses in Dakar with verified local cleaners. Transparent XOF rates, equipment verification, and smart distance matching." />
+  <meta name="theme-color" content="#002C5E" />
+  <style>
+    :root {
+      --primary: #26E5D1;
+      --primary-dark: #0B9B8C;
+      --primary-soft: #D5FAF5;
+      --secondary: #002C5E;
+      --secondary-deep: #001C3D;
+      --secondary-soft: #E6EEF8;
+      --bg: #F5F8FC;
+      --surface: #FFFFFF;
+      --surface-alt: #EEF3F9;
+      --border: #DCE4EE;
+      --text: #0B1F3A;
+      --muted: #5D6F85;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --shadow: 0 10px 30px rgba(0, 44, 94, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(0, 44, 94, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: var(--secondary);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.1rem;
+      box-shadow: 0 4px 12px rgba(38, 229, 209, 0.35);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .nav-links a:hover {
+      color: var(--primary);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--secondary);
+      box-shadow: 0 6px 18px rgba(38, 229, 209, 0.28);
+    }
+
+    .btn-outline-light {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: #fff;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .pill-teal {
+      background: var(--primary-soft);
+      color: var(--secondary);
+    }
+
+    .pill-navy {
+      background: var(--secondary-soft);
+      color: var(--secondary);
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(165deg, var(--secondary) 0%, var(--secondary-deep) 100%);
+      color: #fff;
+      padding: 64px 0 76px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(38, 229, 209, 0.16) 0%, rgba(38, 229, 209, 0) 70%);
+      top: -120px;
+      right: -80px;
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.1rem, 4vw, 3.1rem);
+      line-height: 1.14;
+      letter-spacing: -0.03em;
+      margin: 16px 0;
+    }
+
+    .hero h1 span {
+      color: var(--primary);
+    }
+
+    .hero p {
+      color: rgba(255, 255, 255, 0.82);
+      font-size: 1.06rem;
+      max-width: 540px;
+      margin-bottom: 28px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      max-width: 520px;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .stat-card strong {
+      display: block;
+      color: var(--primary);
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .stat-card span {
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    /* Phone Preview Mockup */
+    .phone-frame {
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 28px;
+      padding: 16px;
+      border: 6px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      max-width: 380px;
+      margin: 0 auto;
+    }
+
+    .phone-topbar {
+      background: var(--secondary);
+      color: #fff;
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .phone-topbar small {
+      display: block;
+      color: var(--primary);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .mock-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .mock-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .mock-title {
+      font-weight: 700;
+      color: var(--secondary);
+      font-size: 0.95rem;
+    }
+
+    .mock-sub {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .mock-price {
+      font-weight: 800;
+      color: var(--secondary);
+      font-size: 1.08rem;
+    }
+
+    /* Sections */
+    section {
+      padding: 68px 0;
+    }
+
+    .section-head {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 40px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      color: var(--secondary);
+      letter-spacing: -0.02em;
+      margin: 10px 0 8px;
+    }
+
+    .section-head p {
+      color: var(--muted);
+    }
+
+    /* Tabs / Role Switch */
+    .role-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 28px;
+    }
+
+    .role-btn {
+      padding: 10px 20px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+
+    .role-btn.active {
+      background: var(--secondary);
+      color: #fff;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: 0 2px 8px rgba(11, 31, 58, 0.03);
+    }
+
+    .icon-box {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      color: var(--secondary);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.2rem;
+      margin-bottom: 14px;
+    }
+
+    .card h3 {
+      color: var(--secondary);
+      font-size: 1.08rem;
+      margin-bottom: 6px;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .cat-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .chip {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--secondary);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    /* Privacy Policy */
+    .privacy-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 36px;
+      box-shadow: var(--shadow);
+    }
+
+    .privacy-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .privacy-block {
+      margin-bottom: 24px;
+    }
+
+    .privacy-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .privacy-block h3 {
+      color: var(--secondary);
+      font-size: 1.12rem;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .privacy-block p,
+    .privacy-block li {
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .privacy-block ul {
+      padding-left: 20px;
+      margin-top: 8px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .highlight-box {
+      background: var(--secondary-soft);
+      border-left: 4px solid var(--secondary);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-top: 10px;
+      font-size: 0.92rem;
+    }
+
+    /* Footer */
+    footer {
+      background: var(--secondary);
+      color: rgba(255, 255, 255, 0.82);
+      padding: 36px 0;
+      margin-top: 40px;
+    }
+
+    .footer-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      font-size: 0.9rem;
+    }
+
+    .footer-links a:hover {
+      color: var(--primary);
+    }
+
+    @media (max-width: 880px) {
+      .hero-grid,
+      .grid-3,
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .privacy-wrap {
+        padding: 24px 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav">
+      <a href="#top" class="brand">
+        <span class="brand-icon">S</span>
+        <span>SetSet</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#how-it-works">How It Works</a>
+        <a href="#categories">Services &amp; Rates</a>
+        <a href="#equipment">Equipment &amp; Matching</a>
+        <a href="#privacy-policy">Privacy Policy</a>
+      </nav>
+      <a href="#privacy-policy" class="btn btn-primary" style="padding: 9px 16px; font-size: 0.88rem;">Privacy Policy</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="pill pill-teal">Dakar, Senegal • XOF Pricing</span>
+          <h1>Sparkling spaces, <span>trusted professionals</span></h1>
+          <p>
+            SetSet connects employers with nearby vetted cleaners. Post your space details, see transparent
+            minimum pricing in XOF, confirm equipment readiness before arrival, and navigate directly to the job.
+          </p>
+          <div class="hero-actions">
+            <a href="#how-it-works" class="btn btn-primary">Explore Features</a>
+            <a href="#categories" class="btn btn-outline-light">View Categories &amp; Fees</a>
+          </div>
+          <div class="hero-stats">
+            <div class="stat-card">
+              <strong>6</strong>
+              <span>Cleaning categories</span>
+            </div>
+            <div class="stat-card">
+              <strong>4–30 km</strong>
+              <span>Smart radius matching</span>
+            </div>
+            <div class="stat-card">
+              <strong>100%</strong>
+              <span>Equipment checked</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- App Mockup -->
+        <div class="phone-frame" aria-label="SetSet app preview">
+          <div class="phone-topbar">
+            <div>
+              <small>AVAILABLE PROJECTS</small>
+              <strong>Mermoz, Dakar</strong>
+            </div>
+            <span class="pill pill-teal">Match 96</span>
+          </div>
+
+          <div class="mock-card">
+            <div class="mock-row" style="margin-bottom: 8px;">
+              <div>
+                <div class="mock-title">House cleaning — 85 m²</div>
+                <div class="mock-sub">Mermoz, Dakar • 4–5 hours • 2 cleaners</div>
+              </div>
+              <span class="pill pill-teal">Open</span>
+            </div>
+            <div class="mock-sub" style="margin-bottom: 10px;">
+              Tools: Industrial vacuum cleaner, Cleaning products
+            </div>
+            <div class="mock-row" style="border-top: 1px solid var(--border); padding-top: 10px;">
+              <div>
+                <div class="mock-sub">Per cleaner offer</div>
+                <div class="mock-price">12 000 XOF</div>
+              </div>
+              <span class="pill pill-navy">Guaranteed min</span>
+            </div>
+          </div>
+
+          <div class="mock-card" style="margin-bottom: 0;">
+            <div class="mock-row">
+              <div>
+                <div class="mock-title">Office common areas</div>
+                <div class="mock-sub">Plateau, Dakar • 3 cleaners</div>
+              </div>
+              <div class="mock-price">18 000 XOF</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works">
+      <div class="container">
+        <div class="section-head">
+          <span class="pill pill-navy">TWO WORKSPACES IN ONE APP</span>
+          <h2>Built for both Employers and Cleaners</h2>
+          <p>Switch seamlessly between booking a cleaning project and working as a cleaning professional.</p>
+          <div style="margin-top: 20px;">
+            <div class="role-switch" role="tablist" aria-label="App workflow">
+              <button class="role-btn active" onclick="showRole('employer', this)" type="button">For Employers</button>
+              <button class="role-btn" onclick="showRole('cleaner', this)" type="button">For Cleaners</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="role-employer" class="grid-3">
+          <div class="card">
+            <div class="icon-box">1</div>
+            <h3>Choose Service &amp; Space</h3>
+            <p>Select from House, Building, Car, Furniture, Street, or Specialized cleaning, and specify rooms, optional m², and cleaning condition.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">2</div>
+            <h3>Transparent XOF Estimate</h3>
+            <p>Automatically calculates the recommended minimum offer per cleaner based on complexity, travel, and required tools.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">3</div>
+            <h3>Verify Tools &amp; Hire</h3>
+            <p>Review cleaner applications, confirm who owns, rents, or provides equipment, hire your cleaners, and coordinate via WhatsApp.</p>
+          </div>
+        </div>
+
+        <div id="role-cleaner" class="grid-3" style="display: none;">
+          <div class="card">
+            <div class="icon-box">1</div>
+            <h3>Set Area &amp; Vehicle</h3>
+            <p>Pick your Dakar neighborhood, travel mode (on foot, bike, transit, scooter, or car), and work radius from 4 km up to 35 km.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">2</div>
+            <h3>Get Matched Nearby</h3>
+            <p>Only see open jobs that fit your cleaning specialties and distance, ranked with a transparent match score.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">3</div>
+            <h3>Apply &amp; Navigate</h3>
+            <p>Confirm equipment access in one tap. Once selected, message the employer on WhatsApp and open turn-by-turn directions in Google Maps.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Categories -->
+    <section id="categories" style="background: var(--surface-alt);">
+      <div class="container">
+        <div class="section-head">
+          <span class="pill pill-teal">SERVICE CATEGORIES</span>
+          <h2>Clear publication fees in XOF</h2>
+          <p>Cleaner remuneration is paid directly between the employer and the cleaner, always respecting the guaranteed minimum offer.</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card cat-card">
+            <div>
+              <h3>House cleaning</h3>
+              <p>Home and residential spaces (bedrooms, bathrooms, living rooms, kitchens)</p>
+            </div>
+            <span class="pill pill-teal">1 000 XOF</span>
+          </div>
+
+          <div class="card cat-card">
+            <div>
+              <h3>Building cleaning</h3>
+              <p>Offices, hallways, and shared building common areas</p>
+            </div>
+            <span class="pill pill-teal">2 000 XOF</span>
+          </div>
+
+          <div class="card cat-card">
+            <div>
+              <h3>Car cleaning</h3>
+              <p>Interior and exterior detailing for sedans, SUVs, and vans</p>
+            </div>
+            <span class="pill pill-teal">1 000 XOF</span>
+          </div>
+
+          <div class="card cat-card">
+            <div>
+              <h3>Furniture cleaning</h3>
+              <p>Sofas, mattresses, armchairs, and carpets</p>
+            </div>
+            <span class="pill pill-teal">500 XOF</span>
+          </div>
+
+          <div class="card cat-card">
+            <div>
+              <h3>Street cleaning</h3>
+              <p>Roads, courtyards, and outdoor public or private areas</p>
+            </div>
+            <span class="pill pill-teal">2 000 XOF</span>
+          </div>
+
+          <div class="card cat-card">
+            <div>
+              <h3>Specialized cleaning</h3>
+              <p>Post-construction deep cleaning and custom heavy-duty jobs</p>
+            </div>
+            <span class="pill pill-teal">2 000–5 000 XOF</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Equipment & Matching -->
+    <section id="equipment">
+      <div class="container">
+        <div class="grid-2">
+          <div class="card">
+            <span class="pill pill-navy">EQUIPMENT COMPATIBILITY</span>
+            <h3 style="margin-top: 12px; font-size: 1.3rem;">No surprises on cleaning day</h3>
+            <p style="margin-top: 6px;">
+              Cleaners mark each tool as <strong>Own it</strong>, <strong>Can rent</strong>, or <strong>Can access</strong>,
+              and employers can confirm or choose to provide any missing items before selecting a cleaner.
+            </p>
+            <div class="chip-list">
+              <span class="chip">Industrial vacuum cleaner</span>
+              <span class="chip">Pressure washer</span>
+              <span class="chip">Steam cleaner</span>
+              <span class="chip">Cleaning products</span>
+              <span class="chip">Ladder</span>
+              <span class="chip">Brooms and mops</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="pill pill-teal">SMART LOCAL MATCHING</span>
+            <h3 style="margin-top: 12px; font-size: 1.3rem;">Matched by neighborhood &amp; commute</h3>
+            <p style="margin-top: 6px;">
+              Covers key Dakar zones including Plateau, Mermoz, Almadies, Ngor, Yoff, Parcelles Assainies, and Point E,
+              with commute presets tailored to each cleaner's vehicle.
+            </p>
+            <div class="chip-list">
+              <span class="chip">On foot • 4 km</span>
+              <span class="chip">Bicycle • 12 km</span>
+              <span class="chip">Public transport • 15 km</span>
+              <span class="chip">Scooter / Moto • 20 km</span>
+              <span class="chip">Car / Van • 30 km</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Privacy Policy -->
+    <section id="privacy-policy" style="background: var(--surface-alt);">
+      <div class="container">
+        <div class="section-head">
+          <span class="pill pill-navy">LEGAL &amp; TRANSPARENCY</span>
+          <h2>Privacy Policy</h2>
+          <p>How SetSet collects, uses, and protects your information, including Google Sign-In and Google Maps location features.</p>
+        </div>
+
+        <article class="privacy-wrap">
+          <div class="privacy-meta">
+            <span><strong>App Name:</strong> SetSet</span>
+            <span><strong>Package ID:</strong> com.jaaymadev.setset</span>
+            <span><strong>Developer:</strong> JaaymaDev</span>
+            <span><strong>Effective Date:</strong> December 17, 2026</span>
+          </div>
+
+          <div class="privacy-block">
+            <h3>1. Overview</h3>
+            <p>
+              JaaymaDev ("we", "our", or "us") operates the <strong>SetSet</strong> mobile application
+              (<code>com.jaaymadev.setset</code>). This Privacy Policy explains what information we collect when you use
+              SetSet as an Employer or a Cleaner, why we collect it, how third-party services such as
+              <strong>Google Sign-In</strong> and <strong>Google Maps</strong> are used, and the choices you have.
+            </p>
+          </div>
+
+          <div class="privacy-block">
+            <h3>2. Information We Collect</h3>
+            <ul>
+              <li><strong>Google Sign-In Account Information:</strong> When you sign in with Google, we receive basic profile details from your Google account, including your full name, email address, and unique account identifier, to create and manage your SetSet profile.</li>
+              <li><strong>Profile &amp; Contact Details:</strong> Role selection (Employer or Cleaner), neighborhood/city name, phone/WhatsApp number, cleaning specialties, travel vehicle type, work radius, and equipment availability.</li>
+              <li><strong>Location &amp; Position Data:</strong> Geographic coordinates (latitude and longitude) and neighborhood names associated with job postings and cleaner work areas.</li>
+              <li><strong>Project &amp; Application Activity:</strong> Cleaning project details, equipment verification statuses, applications submitted, and cleaner selections.</li>
+            </ul>
+          </div>
+
+          <div class="privacy-block">
+            <h3>3. Google Sign-In</h3>
+            <p>
+              SetSet uses <strong>Google Sign-In</strong> so you can authenticate quickly without creating a separate password.
+            </p>
+            <ul>
+              <li>We only request standard identity information (name and email address) required to identify your account and pre-fill your Employer or Cleaner profile.</li>
+              <li>We do not access your Gmail messages, Google Drive files, contacts, or Google account password.</li>
+              <li>You can sign out / disconnect from your Google account inside the app at any time.</li>
+            </ul>
+            <div class="highlight-box">
+              Authentication via Google Sign-In is also subject to <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" style="text-decoration: underline; font-weight: 700;">Google's Privacy Policy</a>.
+            </div>
+          </div>
+
+          <div class="privacy-block">
+            <h3>4. Google Maps &amp; Position (Location) Data</h3>
+            <p>
+              SetSet uses location/position data and <strong>Google Maps</strong> to connect nearby cleaners with jobs and help selected cleaners reach the job site:
+            </p>
+            <ul>
+              <li><strong>Job Matching &amp; Distance Calculation:</strong> Cleaner position coordinates (based on your selected neighborhood/area) and project location coordinates are used to compute distance in kilometers and match cleaners within their chosen travel radius.</li>
+              <li><strong>Turn-by-Turn Navigation via Google Maps:</strong> When a cleaner is selected for a project and taps <em>Navigate</em>, SetSet passes the job's coordinates (latitude and longitude) or location name to Google Maps (or your device's installed maps application) so you can view directions to the cleaning site.</li>
+              <li><strong>No Continuous Background Tracking:</strong> SetSet does not continuously track or sell your real-time background GPS movements for advertising.</li>
+            </ul>
+            <div class="highlight-box">
+              When you open directions in Google Maps, your interaction with Google Maps is governed by the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" style="text-decoration: underline; font-weight: 700;">Google Privacy Policy</a> and <a href="https://maps.google.com/help/terms_maps/" target="_blank" rel="noopener noreferrer" style="text-decoration: underline; font-weight: 700;">Google Maps/Google Earth Additional Terms of Service</a>.
+            </div>
+          </div>
+
+          <div class="privacy-block">
+            <h3>5. Direct Communication (WhatsApp)</h3>
+            <p>
+              When an Employer selects a Cleaner for a project, SetSet allows either party to open a direct WhatsApp conversation using the phone number saved in the user's profile solely to coordinate arrival times, access instructions, and payment.
+            </p>
+          </div>
+
+          <div class="privacy-block">
+            <h3>6. How We Share &amp; Retain Information</h3>
+            <ul>
+              <li>We do <strong>not</strong> sell or rent your personal data to third-party advertisers or data brokers.</li>
+              <li>Relevant job and profile details (name, neighborhood, equipment compatibility, rating, and WhatsApp contact after selection) are shared only between matched Employers and Cleaners to fulfill cleaning bookings.</li>
+              <li>We retain your profile and booking data only as long as needed to provide the service or until you request deletion.</li>
+            </ul>
+          </div>
+
+          <div class="privacy-block">
+            <h3>7. Your Rights &amp; Data Deletion</h3>
+            <p>
+              You may edit your name, neighborhood, phone number, specialties, travel radius, and equipment directly inside the SetSet app, or sign out at any time. To request full deletion of your account and associated data, contact us using the email below.
+            </p>
+          </div>
+
+          <div class="privacy-block">
+            <h3>8. Children's Privacy</h3>
+            <p>
+              SetSet is intended for adults booking or performing cleaning services and is not directed to children under 18. We do not knowingly collect personal information from minors.
+            </p>
+          </div>
+
+          <div class="privacy-block">
+            <h3>9. Contact Us</h3>
+            <p>
+              If you have questions about this Privacy Policy or wish to request data access or deletion for <strong>SetSet</strong> (<code>com.jaaymadev.setset</code>), please contact:
+            </p>
+            <ul>
+              <li><strong>Developer:</strong> JaaymaDev</li>
+              <li><strong>Email:</strong> <a href="mailto:jaaymadev@gmail.com" style="text-decoration: underline; font-weight: 700;">jaaymadev@gmail.com</a></li>
+              <li><strong>Location:</strong> Dakar, Senegal</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-row">
+      <div>
+        <strong style="color: #fff;">SetSet</strong> &mdash; Sparkling spaces, trusted professionals
+        <div style="font-size: 0.82rem; opacity: 0.75;">&copy; 2026 JaaymaDev (com.jaaymadev.setset). All rights reserved.</div>
+      </div>
+      <div class="footer-links">
+        <a href="#how-it-works">How It Works</a>
+        <a href="#categories">Categories</a>
+        <a href="#privacy-policy">Privacy Policy</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function showRole(role, btn) {
+      document.querySelectorAll('.role-btn').forEach(function (b) {
+        b.classList.remove('active');
+      });
+      btn.classList.add('active');
+      document.getElementById('role-employer').style.display = role === 'employer' ? 'grid' : 'none';
+      document.getElementById('role-cleaner').style.display = role === 'cleaner' ? 'grid' : 'none';
+    }
+  </script>
+</body>
+</html>
