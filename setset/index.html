@@ -478,6 +478,130 @@
       font-size: 0.92rem;
     }
 
+    /* Contact / WhatsApp Builder */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .service-checks {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 12px 0 18px;
+    }
+
+    .service-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .service-check:has(input:checked) {
+      background: var(--primary-soft);
+      border-color: var(--secondary);
+    }
+
+    .service-check input {
+      margin-top: 3px;
+      accent-color: var(--secondary);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .service-check strong {
+      display: block;
+      color: var(--secondary);
+      font-size: 0.9rem;
+    }
+
+    .service-check span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--secondary);
+      margin-bottom: 6px;
+    }
+
+    .input,
+    .textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font: inherit;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    .input:focus,
+    .textarea:focus {
+      outline: 2px solid var(--primary);
+      border-color: var(--secondary);
+      background: #fff;
+    }
+
+    .textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    .wa-preview {
+      background: var(--secondary);
+      color: #fff;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .wa-message-box {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 16px;
+      margin: 14px 0 18px;
+      white-space: pre-wrap;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: rgba(255, 255, 255, 0.92);
+      min-height: 150px;
+    }
+
+    .btn-whatsapp {
+      width: 100%;
+      background: #25D366;
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(37, 211, 102, 0.28);
+    }
+
+    .btn-whatsapp:hover {
+      background: #20bd5a;
+    }
+
     /* Footer */
     footer {
       background: var(--secondary);
@@ -508,7 +632,10 @@
     @media (max-width: 880px) {
       .hero-grid,
       .grid-3,
-      .grid-2 {
+      .grid-2,
+      .contact-grid,
+      .service-checks,
+      .field-grid {
         grid-template-columns: 1fr;
       }
 
@@ -534,9 +661,10 @@
         <a href="#how-it-works">How It Works</a>
         <a href="#categories">Services &amp; Rates</a>
         <a href="#equipment">Equipment &amp; Matching</a>
+        <a href="#contact">Contact</a>
         <a href="#privacy-policy">Privacy Policy</a>
       </nav>
-      <a href="#privacy-policy" class="btn btn-primary" style="padding: 9px 16px; font-size: 0.88rem;">Privacy Policy</a>
+      <a href="#contact" class="btn btn-primary" style="padding: 9px 16px; font-size: 0.88rem;">Contact via WhatsApp</a>
     </div>
   </header>
 
@@ -768,6 +896,107 @@
       </div>
     </section>
 
+    <!-- Contact / WhatsApp -->
+    <section id="contact">
+      <div class="container">
+        <div class="section-head">
+          <span class="pill pill-teal">CONTACT &amp; BOOKING</span>
+          <h2>Request a cleaning service on WhatsApp</h2>
+          <p>Check the service(s) you need, add your neighborhood or notes, and send the generated message directly on WhatsApp.</p>
+        </div>
+
+        <div class="contact-grid">
+          <div class="card">
+            <h3>1. Select the service(s) you want</h3>
+            <p>Check one or more cleaning categories below.</p>
+
+            <div class="service-checks" id="service-checkboxes">
+              <label class="service-check">
+                <input type="checkbox" value="House cleaning (Fee: 1 000 XOF)" checked />
+                <span>
+                  <strong>House cleaning</strong>
+                  <span>Home &amp; residential spaces</span>
+                </span>
+              </label>
+
+              <label class="service-check">
+                <input type="checkbox" value="Building cleaning (Fee: 2 000 XOF)" />
+                <span>
+                  <strong>Building cleaning</strong>
+                  <span>Offices &amp; common areas</span>
+                </span>
+              </label>
+
+              <label class="service-check">
+                <input type="checkbox" value="Car cleaning (Fee: 1 000 XOF)" />
+                <span>
+                  <strong>Car cleaning</strong>
+                  <span>Interior &amp; exterior</span>
+                </span>
+              </label>
+
+              <label class="service-check">
+                <input type="checkbox" value="Furniture cleaning (Fee: 500 XOF)" />
+                <span>
+                  <strong>Furniture cleaning</strong>
+                  <span>Sofas, mattresses &amp; carpets</span>
+                </span>
+              </label>
+
+              <label class="service-check">
+                <input type="checkbox" value="Street cleaning (Fee: 2 000 XOF)" />
+                <span>
+                  <strong>Street cleaning</strong>
+                  <span>Roads &amp; outdoor areas</span>
+                </span>
+              </label>
+
+              <label class="service-check">
+                <input type="checkbox" value="Specialized cleaning (Fee: 2 000–5 000 XOF)" />
+                <span>
+                  <strong>Specialized cleaning</strong>
+                  <span>Post-construction &amp; deep jobs</span>
+                </span>
+              </label>
+            </div>
+
+            <div class="field-grid">
+              <div>
+                <label class="field-label" for="contact-name">Your name (optional)</label>
+                <input id="contact-name" class="input" type="text" placeholder="e.g. Aminata Ndiaye" />
+              </div>
+              <div>
+                <label class="field-label" for="contact-location">Neighborhood / Location</label>
+                <input id="contact-location" class="input" type="text" placeholder="e.g. Mermoz, Dakar" />
+              </div>
+            </div>
+
+            <div>
+              <label class="field-label" for="contact-notes">Additional details (optional)</label>
+              <textarea id="contact-notes" class="textarea" placeholder="Preferred date/time, number of rooms, or equipment needed..."></textarea>
+            </div>
+          </div>
+
+          <div class="wa-preview">
+            <span class="pill pill-teal">WHATSAPP MESSAGE PREVIEW</span>
+            <h3 style="margin-top: 12px; color: #fff; font-size: 1.25rem;">Ready to send</h3>
+            <p style="color: rgba(255, 255, 255, 0.78); font-size: 0.88rem; margin-top: 4px;">
+              This message updates automatically based on the services you checked.
+            </p>
+
+            <div id="wa-preview-text" class="wa-message-box"></div>
+
+            <a id="wa-send-btn" class="btn btn-whatsapp" href="https://wa.me/221772512564" target="_blank" rel="noopener noreferrer">
+              Send via WhatsApp
+            </a>
+            <p id="wa-warning" style="display: none; color: var(--primary); font-size: 0.82rem; margin-top: 10px; font-weight: 600;">
+              Please select at least one service to send a request.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Privacy Policy -->
     <section id="privacy-policy" style="background: var(--surface-alt);">
       <div class="container">
@@ -890,6 +1119,7 @@
       <div class="footer-links">
         <a href="#how-it-works">How It Works</a>
         <a href="#categories">Categories</a>
+        <a href="#contact">Contact</a>
         <a href="#privacy-policy">Privacy Policy</a>
       </div>
     </div>
@@ -904,6 +1134,68 @@
       document.getElementById('role-employer').style.display = role === 'employer' ? 'grid' : 'none';
       document.getElementById('role-cleaner').style.display = role === 'cleaner' ? 'grid' : 'none';
     }
+
+    (function () {
+      var WHATSAPP_NUMBER = '221772512564';
+      var checkboxes = document.querySelectorAll('#service-checkboxes input[type="checkbox"]');
+      var nameInput = document.getElementById('contact-name');
+      var locationInput = document.getElementById('contact-location');
+      var notesInput = document.getElementById('contact-notes');
+      var previewEl = document.getElementById('wa-preview-text');
+      var sendBtn = document.getElementById('wa-send-btn');
+      var warningEl = document.getElementById('wa-warning');
+
+      function updateWhatsAppMessage() {
+        var selected = [];
+        checkboxes.forEach(function (cb) {
+          if (cb.checked) selected.push('- ' + cb.value);
+        });
+
+        var lines = ['Hello SetSet team, I would like to request the following cleaning service(s):'];
+        if (selected.length > 0) {
+          lines.push(selected.join('\n'));
+        } else {
+          lines.push('- (No service selected yet)');
+        }
+
+        var name = nameInput.value.trim();
+        var location = locationInput.value.trim();
+        var notes = notesInput.value.trim();
+
+        if (name) lines.push('Name: ' + name);
+        if (location) lines.push('Location: ' + location);
+        if (notes) lines.push('Details: ' + notes);
+
+        var message = lines.join('\n\n');
+        previewEl.textContent = message;
+
+        if (selected.length === 0) {
+          sendBtn.style.opacity = '0.6';
+          sendBtn.removeAttribute('href');
+          warningEl.style.display = 'block';
+        } else {
+          sendBtn.style.opacity = '1';
+          sendBtn.href = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(message);
+          warningEl.style.display = 'none';
+        }
+      }
+
+      checkboxes.forEach(function (cb) {
+        cb.addEventListener('change', updateWhatsAppMessage);
+      });
+      nameInput.addEventListener('input', updateWhatsAppMessage);
+      locationInput.addEventListener('input', updateWhatsAppMessage);
+      notesInput.addEventListener('input', updateWhatsAppMessage);
+
+      sendBtn.addEventListener('click', function (e) {
+        if (!sendBtn.getAttribute('href')) {
+          e.preventDefault();
+          warningEl.style.display = 'block';
+        }
+      });
+
+      updateWhatsAppMessage();
+    })();
   </script>
 </body>
 </html>
