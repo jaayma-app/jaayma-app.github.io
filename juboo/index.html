@@ -1,1 +1,1576 @@
 
+<!DOCTYPE html>
+<html lang="fr" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juboo Web - Carnet Digital & Gestion de Caisse</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        juboo: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .active-tab {
+            border-bottom: 3px solid #16a34a;
+            color: #15803d;
+            font-weight: 600;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col font-sans text-slate-800 antialiased bg-slate-100">
+
+    <!-- TOP HEADER / NAV BAR -->
+    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+
+                <!-- Logo & Brand -->
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('dashboard')">
+                    <div class="bg-gradient-to-tr from-juboo-600 to-emerald-400 p-2.5 rounded-xl shadow-lg text-white flex items-center justify-center">
+                        <i data-lucide="book-open-check" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center space-x-2">
+                            <span class="font-extrabold text-xl tracking-tight text-white">JUBOO</span>
+                            <span class="bg-gold-500 text-slate-950 text-xs font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">Web</span>
+                        </div>
+                        <p class="text-xs text-slate-400 hidden sm:block">Carnet Digital & Caisse du Soir</p>
+                    </div>
+                </div>
+
+                <!-- Global Quick Stats (Header Ticker) -->
+                <div class="hidden md:flex items-center space-x-6 text-sm">
+                    <div class="bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700/60">
+                        <span class="text-slate-400 text-xs block">Dettes Clients</span>
+                        <span id="header-total-debts" class="font-bold text-emerald-400">0 FCFA</span>
+                    </div>
+                    <div class="bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700/60">
+                        <span class="text-slate-400 text-xs block">Caisse Théorique</span>
+                        <span id="header-caisse-total" class="font-bold text-blue-400">0 FCFA</span>
+                    </div>
+                    <div class="bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700/60">
+                        <span class="text-slate-400 text-xs block">Tontines Actives</span>
+                        <span id="header-tontines-count" class="font-bold text-amber-400">0</span>
+                    </div>
+                </div>
+
+                <!-- Action Button & Settings -->
+                <div class="flex items-center space-x-3">
+                    <button onclick="openModal('modal-add-debt')" class="bg-juboo-600 hover:bg-juboo-700 text-white px-3.5 py-2 rounded-xl text-sm font-semibold shadow flex items-center space-x-1.5 transition">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Ajouter Crédit</span>
+                    </button>
+                    <button onclick="openModal('modal-caisse-mouvement')" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl text-sm font-semibold shadow flex items-center space-x-1.5 transition">
+                        <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Mouvement Caisse</span>
+                    </button>
+                    <button onclick="resetDemoData()" title="Réinitialiser les données de démo" class="p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition">
+                        <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- NAVIGATION TABS -->
+        <nav class="bg-white border-b border-slate-200 text-slate-600 shadow-sm overflow-x-auto custom-scrollbar">
+            <div class="max-w-7xl mx-auto px-4 flex space-x-1 sm:space-x-4 min-w-max">
+                <button onclick="switchTab('dashboard')" id="tab-btn-dashboard" class="nav-tab-btn active-tab py-3 px-3 text-sm font-medium flex items-center space-x-2 border-b-2 transition">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                    <span>Tableau de bord</span>
+                </button>
+                <button onclick="switchTab('debts')" id="tab-btn-debts" class="nav-tab-btn py-3 px-3 text-sm font-medium flex items-center space-x-2 border-b-2 border-transparent hover:text-juboo-700 transition">
+                    <i data-lucide="book-open" class="w-4 h-4"></i>
+                    <span>Ardoise / Dettes</span>
+                    <span id="badge-debts-count" class="bg-emerald-100 text-emerald-800 text-xs px-2 py-0.5 rounded-full font-bold">0</span>
+                </button>
+                <button onclick="switchTab('caisse')" id="tab-btn-caisse" class="nav-tab-btn py-3 px-3 text-sm font-medium flex items-center space-x-2 border-b-2 border-transparent hover:text-juboo-700 transition">
+                    <i data-lucide="wallet" class="w-4 h-4"></i>
+                    <span>Caisse du Soir</span>
+                </button>
+                <button onclick="switchTab('tontines')" id="tab-btn-tontines" class="nav-tab-btn py-3 px-3 text-sm font-medium flex items-center space-x-2 border-b-2 border-transparent hover:text-juboo-700 transition">
+                    <i data-lucide="users" class="w-4 h-4"></i>
+                    <span>Tontines</span>
+                </button>
+                <button onclick="switchTab('loans')" id="tab-btn-loans" class="nav-tab-btn py-3 px-3 text-sm font-medium flex items-center space-x-2 border-b-2 border-transparent hover:text-juboo-700 transition">
+                    <i data-lucide="hand-coins" class="w-4 h-4"></i>
+                    <span>Prêts & Emprunts</span>
+                </button>
+                <button onclick="switchTab('stock')" id="tab-btn-stock" class="nav-tab-btn py-3 px-3 text-sm font-medium flex items-center space-x-2 border-b-2 border-transparent hover:text-juboo-700 transition">
+                    <i data-lucide="package" class="w-4 h-4"></i>
+                    <span>Stock & Produits</span>
+                </button>
+                <button onclick="switchTab('clients')" id="tab-btn-clients" class="nav-tab-btn py-3 px-3 text-sm font-medium flex items-center space-x-2 border-b-2 border-transparent hover:text-juboo-700 transition">
+                    <i data-lucide="contact" class="w-4 h-4"></i>
+                    <span>Repertoire</span>
+                </button>
+                <button onclick="switchTab('settings')" id="tab-btn-settings" class="nav-tab-btn py-3 px-3 text-sm font-medium flex items-center space-x-2 border-b-2 border-transparent hover:text-juboo-700 transition">
+                    <i data-lucide="settings" class="w-4 h-4"></i>
+                    <span>Réglages & Backup</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+
+        <!-- TAB 1: DASHBOARD -->
+        <section id="tab-dashboard" class="tab-content space-y-6">
+            <!-- Welcome Banner -->
+            <div class="bg-gradient-to-r from-slate-900 via-juboo-900 to-slate-900 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden">
+                <div class="absolute -right-10 -bottom-10 opacity-10 pointer-events-none">
+                    <i data-lucide="coins" class="w-64 h-64"></i>
+                </div>
+                <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <div class="inline-flex items-center space-x-2 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-3 py-1 rounded-full text-xs font-medium mb-3">
+                            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                            <span>Boutique Active & Caisse Synchronisée</span>
+                        </div>
+                        <h1 class="text-2xl sm:text-3xl font-extrabold">Bienvenue dans votre Carnet Juboo</h1>
+                        <p class="text-slate-300 text-sm mt-1 max-w-xl">
+                            Gérez vos créances clients, validez la caisse chaque soir, suivez vos tontines et votre stock en toute simplicité.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2.5">
+                        <button onclick="openModal('modal-add-debt')" class="bg-juboo-500 hover:bg-juboo-600 text-slate-950 font-bold px-4 py-2.5 rounded-xl shadow transition flex items-center space-x-2 text-sm">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Nouvelle Ardoise</span>
+                        </button>
+                        <button onclick="openModal('modal-bilan-soir')" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold px-4 py-2.5 rounded-xl border border-slate-700 shadow transition flex items-center space-x-2 text-sm">
+                            <i data-lucide="moon" class="w-4 h-4 text-amber-400"></i>
+                            <span>Bilan du Soir</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI Cards Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- KPI 1: Dettes Clients -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition cursor-pointer" onclick="switchTab('debts')">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Créances Clients</span>
+                        <div class="p-2.5 bg-emerald-100 text-emerald-700 rounded-xl">
+                            <i data-lucide="book-open" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <div id="dash-total-debts" class="text-2xl font-black text-slate-900">0 FCFA</div>
+                        <p class="text-xs text-slate-500 mt-1"><span id="dash-debt-count" class="font-bold text-emerald-600">0</span> ardoises en cours</p>
+                    </div>
+                </div>
+
+                <!-- KPI 2: Solde Caisse -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition cursor-pointer" onclick="switchTab('caisse')">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Caisse Estimée</span>
+                        <div class="p-2.5 bg-blue-100 text-blue-700 rounded-xl">
+                            <i data-lucide="wallet" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <div id="dash-caisse-total" class="text-2xl font-black text-slate-900">0 FCFA</div>
+                        <p class="text-xs text-slate-500 mt-1">Dernier bilan: <span id="dash-last-bilan-date">Aucun</span></p>
+                    </div>
+                </div>
+
+                <!-- KPI 3: Tontines -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition cursor-pointer" onclick="switchTab('tontines')">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Cotisations Tontines</span>
+                        <div class="p-2.5 bg-amber-100 text-amber-700 rounded-xl">
+                            <i data-lucide="users" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <div id="dash-tontine-total" class="text-2xl font-black text-slate-900">0 FCFA</div>
+                        <p class="text-xs text-slate-500 mt-1"><span id="dash-tontine-active-count" class="font-bold text-amber-600">0</span> tontines actives</p>
+                    </div>
+                </div>
+
+                <!-- KPI 4: Stock Alerte -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition cursor-pointer" onclick="switchTab('stock')">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Alertes Rupture</span>
+                        <div class="p-2.5 bg-rose-100 text-rose-700 rounded-xl">
+                            <i data-lucide="package-search" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <div id="dash-stock-alerts-count" class="text-2xl font-black text-slate-900">0</div>
+                        <p class="text-xs text-slate-500 mt-1">produit(s) à racheter</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions & Recent Feed Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Recent Activity Feed (Left 2 cols) -->
+                <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                        <div class="flex items-center space-x-2">
+                            <i data-lucide="history" class="w-5 h-5 text-juboo-600"></i>
+                            <h2 class="font-bold text-lg text-slate-900">Historique des Opérations</h2>
+                        </div>
+                        <span class="text-xs font-medium text-slate-400">Activités récentes</span>
+                    </div>
+
+                    <div id="recent-feed-container" class="space-y-3 max-h-96 overflow-y-auto custom-scrollbar pr-1">
+                        <!-- Dynamic items populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Quick Actions Panel (Right 1 col) -->
+                <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                    <h2 class="font-bold text-lg text-slate-900 border-b border-slate-100 pb-3 flex items-center space-x-2">
+                        <i data-lucide="zap" class="w-5 h-5 text-amber-500"></i>
+                        <span>Actions Rapides</span>
+                    </h2>
+
+                    <div class="space-y-2.5">
+                        <button onclick="openModal('modal-add-debt')" class="w-full text-left p-3 rounded-xl border border-slate-100 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-200 transition flex items-center space-x-3">
+                            <div class="p-2 bg-emerald-100 text-emerald-700 rounded-lg">
+                                <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-800">Inscrire un crédit client</h3>
+                                <p class="text-xs text-slate-500">Noter un achat à ardoise</p>
+                            </div>
+                        </button>
+
+                        <button onclick="openModal('modal-caisse-mouvement')" class="w-full text-left p-3 rounded-xl border border-slate-100 bg-slate-50 hover:bg-blue-50 hover:border-blue-200 transition flex items-center space-x-3">
+                            <div class="p-2 bg-blue-100 text-blue-700 rounded-lg">
+                                <i data-lucide="minus-circle" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-800">Mouvement de caisse</h3>
+                                <p class="text-xs text-slate-500">Déjeuner, transport, monnaie...</p>
+                            </div>
+                        </button>
+
+                        <button onclick="openModal('modal-bilan-soir')" class="w-full text-left p-3 rounded-xl border border-slate-100 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-200 transition flex items-center space-x-3">
+                            <div class="p-2 bg-indigo-100 text-indigo-700 rounded-lg">
+                                <i data-lucide="moon" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-800">Clôturer la journée</h3>
+                                <p class="text-xs text-slate-500">Compter le tiroir & vérifier l'écart</p>
+                            </div>
+                        </button>
+
+                        <button onclick="openModal('modal-add-product')" class="w-full text-left p-3 rounded-xl border border-slate-100 bg-slate-50 hover:bg-purple-50 hover:border-purple-200 transition flex items-center space-x-3">
+                            <div class="p-2 bg-purple-100 text-purple-700 rounded-lg">
+                                <i data-lucide="box" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-800">Ajouter au Stock</h3>
+                                <p class="text-xs text-slate-500">Nouveau produit ou arrivage</p>
+                            </div>
+                        </button>
+                    </div>
+
+                    <!-- Senegal Mobile Money Simulation Banner -->
+                    <div class="bg-gradient-to-br from-amber-500/10 to-orange-500/10 border border-amber-500/20 rounded-xl p-3.5 text-xs text-amber-900 flex items-start space-x-3">
+                        <i data-lucide="smartphone" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+                        <div>
+                            <span class="font-bold">Wave & Orange Money :</span>
+                            <p class="text-amber-800 mt-0.5">Les réconciliations de paiement Mobile Money s'effectuent automatiquement lors de la synchronisation.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: DEBTS (ARDOISES) -->
+        <section id="tab-debts" class="tab-content hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-900 flex items-center space-x-2">
+                        <i data-lucide="book-open" class="w-6 h-6 text-juboo-600"></i>
+                        <span>Carnet des Dettes & Crédits (Ardoises)</span>
+                    </h1>
+                    <p class="text-slate-500 text-sm mt-1">Suivez les achats à crédit et relancez vos clients facilement.</p>
+                </div>
+                <button onclick="openModal('modal-add-debt')" class="bg-juboo-600 hover:bg-juboo-700 text-white font-bold px-4 py-2.5 rounded-xl shadow transition flex items-center space-x-2 text-sm">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <span>Ajouter une dette</span>
+                </button>
+            </div>
+
+            <!-- Filters and Search -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col md:flex-row gap-3">
+                <div class="flex-1 relative">
+                    <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-3 text-slate-400"></i>
+                    <input type="text" id="debt-search-input" onkeyup="renderDebts()" placeholder="Rechercher par nom de client ou téléphone..." class="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-juboo-500">
+                </div>
+                <div class="flex items-center space-x-2">
+                    <select id="debt-filter-status" onchange="renderDebts()" class="px-3 py-2 border border-slate-200 rounded-xl text-sm bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-juboo-500">
+                        <option value="ALL">Toutes les dettes</option>
+                        <option value="UNPAID">Non payées uniquement</option>
+                        <option value="PAID">Payées / Soldées</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Debts Table / Grid -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase text-xs">
+                            <tr>
+                                <th class="p-4">Client / Contact</th>
+                                <th class="p-4">Montant</th>
+                                <th class="p-4">Motif / Description</th>
+                                <th class="p-4">Fiabilité / Statut</th>
+                                <th class="p-4">Date Échéance</th>
+                                <th class="p-4 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="debts-table-body" class="divide-y divide-slate-100">
+                            <!-- Dynamically filled -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: CAISSE DU SOIR -->
+        <section id="tab-caisse" class="tab-content hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-900 flex items-center space-x-2">
+                        <i data-lucide="wallet" class="w-6 h-6 text-blue-600"></i>
+                        <span>Caisse du Soir & Mouvements</span>
+                    </h1>
+                    <p class="text-slate-500 text-sm mt-1">Suivez les entrées/sorties en espèces du tiroir et clôturez vos journées.</p>
+                </div>
+                <div class="flex space-x-2">
+                    <button onclick="openModal('modal-caisse-mouvement')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2.5 rounded-xl shadow transition flex items-center space-x-2 text-sm">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>Nouveau mouvement</span>
+                    </button>
+                    <button onclick="openModal('modal-bilan-soir')" class="bg-slate-900 hover:bg-slate-800 text-white font-bold px-4 py-2.5 rounded-xl shadow transition flex items-center space-x-2 text-sm">
+                        <i data-lucide="moon" class="w-4 h-4 text-amber-400"></i>
+                        <span>Bilan du Soir</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Caisse Stats summary -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <span class="text-xs font-bold text-slate-400 uppercase">Total Entrées Hors Ventes</span>
+                    <div id="caisse-stat-entrees" class="text-2xl font-black text-emerald-600 mt-2">0 FCFA</div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <span class="text-xs font-bold text-slate-400 uppercase">Total Sorties (Dépenses/Monnaie)</span>
+                    <div id="caisse-stat-sorties" class="text-2xl font-black text-rose-600 mt-2">0 FCFA</div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <span class="text-xs font-bold text-slate-400 uppercase">Dernier Écart Constaté</span>
+                    <div id="caisse-stat-ecart" class="text-2xl font-black text-slate-900 mt-2">0 FCFA</div>
+                </div>
+            </div>
+
+            <!-- Table of Cash Movements -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 border-b border-slate-100 font-bold text-slate-800 flex items-center justify-between">
+                    <span>Journal des Mouvements de Caisse</span>
+                    <span class="text-xs text-slate-400 font-normal">Saisies de la journée</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase text-xs">
+                            <tr>
+                                <th class="p-4">Sens</th>
+                                <th class="p-4">Motif</th>
+                                <th class="p-4">Montant</th>
+                                <th class="p-4">Horodatage</th>
+                                <th class="p-4 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="caisse-table-body" class="divide-y divide-slate-100">
+                            <!-- Dynamic -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: TONTINES -->
+        <section id="tab-tontines" class="tab-content hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-900 flex items-center space-x-2">
+                        <i data-lucide="users" class="w-6 h-6 text-amber-600"></i>
+                        <span>Gestion des Tontines</span>
+                    </h1>
+                    <p class="text-slate-500 text-sm mt-1">Organisez vos groupes d'épargne rotative et enregistrez les cotisations.</p>
+                </div>
+                <button onclick="openModal('modal-add-tontine')" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-4 py-2.5 rounded-xl shadow transition flex items-center space-x-2 text-sm">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <span>Créer une Tontine</span>
+                </button>
+            </div>
+
+            <!-- Tontine Cards Grid -->
+            <div id="tontine-grid-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Dynamically populated tontines -->
+            </div>
+        </section>
+
+        <!-- TAB 5: LOANS (PRÊTS & EMPRUNTS) -->
+        <section id="tab-loans" class="tab-content hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-900 flex items-center space-x-2">
+                        <i data-lucide="hand-coins" class="w-6 h-6 text-indigo-600"></i>
+                        <span>Prêts & Emprunts d'Argent</span>
+                    </h1>
+                    <p class="text-slate-500 text-sm mt-1">Gestion séparée des prêts d'argent accordés ou reçus.</p>
+                </div>
+                <button onclick="openModal('modal-add-loan')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2.5 rounded-xl shadow transition flex items-center space-x-2 text-sm">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <span>Nouveau Prêt/Emprunt</span>
+                </button>
+            </div>
+
+            <!-- Loans List -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase text-xs">
+                            <tr>
+                                <th class="p-4">Type</th>
+                                <th class="p-4">Personne / Contact</th>
+                                <th class="p-4">Montant</th>
+                                <th class="p-4">Description</th>
+                                <th class="p-4">Date limite</th>
+                                <th class="p-4 text-right">Statut / Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="loans-table-body" class="divide-y divide-slate-100">
+                            <!-- Dynamic -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 6: STOCK & PRODUITS -->
+        <section id="tab-stock" class="tab-content hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-900 flex items-center space-x-2">
+                        <i data-lucide="package" class="w-6 h-6 text-purple-600"></i>
+                        <span>Inventaire & Stock de la Boutique</span>
+                    </h1>
+                    <p class="text-slate-500 text-sm mt-1">Articles en stock, prix de vente et seuils de réapprovisionnement.</p>
+                </div>
+                <button onclick="openModal('modal-add-product')" class="bg-purple-600 hover:bg-purple-700 text-white font-bold px-4 py-2.5 rounded-xl shadow transition flex items-center space-x-2 text-sm">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <span>Nouveau Produit</span>
+                </button>
+            </div>
+
+            <!-- Stock Table -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase text-xs">
+                            <tr>
+                                <th class="p-4">Produit</th>
+                                <th class="p-4">Quantité restante</th>
+                                <th class="p-4">Prix Vente (Unité)</th>
+                                <th class="p-4">Seuil d'alerte</th>
+                                <th class="p-4">État Stock</th>
+                                <th class="p-4 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="stock-table-body" class="divide-y divide-slate-100">
+                            <!-- Dynamic -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 7: CLIENTS / REPERTOIRE -->
+        <section id="tab-clients" class="tab-content hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-900 flex items-center space-x-2">
+                        <i data-lucide="contact" class="w-6 h-6 text-emerald-600"></i>
+                        <span>Répertoire des Clients & Contacts</span>
+                    </h1>
+                    <p class="text-slate-500 text-sm mt-1">Fiches clients, repères et plafonds d'ardoise.</p>
+                </div>
+                <button onclick="openModal('modal-add-client')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl shadow transition flex items-center space-x-2 text-sm">
+                    <i data-lucide="user-plus" class="w-4 h-4"></i>
+                    <span>Nouveau Contact</span>
+                </button>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase text-xs">
+                            <tr>
+                                <th class="p-4">Nom</th>
+                                <th class="p-4">Repère / Surnom</th>
+                                <th class="p-4">Téléphone</th>
+                                <th class="p-4">Plafond Crédit</th>
+                                <th class="p-4 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="clients-table-body" class="divide-y divide-slate-100">
+                            <!-- Dynamic -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 8: SETTINGS & BACKUP -->
+        <section id="tab-settings" class="tab-content hidden space-y-6">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-900 flex items-center space-x-2">
+                        <i data-lucide="settings" class="w-6 h-6 text-slate-700"></i>
+                        <span>Réglages & Données</span>
+                    </h1>
+                    <p class="text-slate-500 text-sm mt-1">Sauvegardez vos données localement ou téléchargez un fichier de secours.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-slate-100">
+                    <!-- Backup export -->
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-3">
+                        <h3 class="font-bold text-slate-800 flex items-center space-x-2">
+                            <i data-lucide="download" class="w-5 h-5 text-juboo-600"></i>
+                            <span>Exporter les données (JSON)</span>
+                        </h3>
+                        <p class="text-xs text-slate-500">Téléchargez une copie complète de votre carnet pour conserver vos dettes et transactions.</p>
+                        <button onclick="exportData()" class="bg-juboo-600 hover:bg-juboo-700 text-white font-bold px-4 py-2 rounded-lg text-sm shadow transition">
+                            Télécharger la sauvegarde
+                        </button>
+                    </div>
+
+                    <!-- Backup import -->
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-3">
+                        <h3 class="font-bold text-slate-800 flex items-center space-x-2">
+                            <i data-lucide="upload" class="w-5 h-5 text-blue-600"></i>
+                            <span>Restaurer une sauvegarde</span>
+                        </h3>
+                        <p class="text-xs text-slate-500">Importez un fichier `.json` exporté précédemment.</p>
+                        <input type="file" id="import-file-input" accept=".json" onchange="importData(event)" class="text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-200 cursor-pointer">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div class="flex items-center space-x-2">
+                <span class="font-bold text-slate-700">JUBOO Web</span>
+                <span>— Le Carnet Digital du Commerçant</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <span>Sénégal • West Africa</span>
+                <a href="privacy.html" class="hover:underline text-juboo-700 font-semibold">Politique de Confidentialité</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODALS -->
+
+    <!-- MODAL 1: ADD DEBT -->
+    <div id="modal-add-debt" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-bold text-lg text-slate-900 flex items-center space-x-2">
+                    <i data-lucide="book-open" class="w-5 h-5 text-juboo-600"></i>
+                    <span>Ajouter une Ardoise Client</span>
+                </h3>
+                <button onclick="closeModal('modal-add-debt')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="handleAddDebt(event)" class="space-y-3 text-sm">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nom du Client *</label>
+                    <input type="text" id="debt-form-name" required placeholder="ex: Fatou Sow, Moussa Diop..." class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-juboo-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Téléphone</label>
+                    <input type="tel" id="debt-form-phone" placeholder="ex: 77 123 45 67" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-juboo-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Montant (FCFA) *</label>
+                    <input type="number" id="debt-form-amount" min="1" required placeholder="ex: 3500" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-juboo-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Description / Articles</label>
+                    <input type="text" id="debt-form-desc" placeholder="ex: 2 sacs de riz, 1 bouteille d'huile" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-juboo-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Date d'Échéance (Promesse)</label>
+                    <input type="date" id="debt-form-duedate" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-juboo-500 focus:outline-none">
+                </div>
+                <div class="pt-3 flex justify-end space-x-2">
+                    <button type="button" onclick="closeModal('modal-add-debt')" class="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-medium">Annuler</button>
+                    <button type="submit" class="px-4 py-2 bg-juboo-600 hover:bg-juboo-700 text-white font-bold rounded-xl shadow">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: MOVEMENT CAISSE -->
+    <div id="modal-caisse-mouvement" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-bold text-lg text-slate-900 flex items-center space-x-2">
+                    <i data-lucide="arrow-left-right" class="w-5 h-5 text-blue-600"></i>
+                    <span>Saisir Mouvement de Caisse</span>
+                </h3>
+                <button onclick="closeModal('modal-caisse-mouvement')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="handleAddCaisseMouvement(event)" class="space-y-3 text-sm">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Sens du Mouvement *</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="flex items-center justify-center p-2.5 border border-slate-200 rounded-xl cursor-pointer hover:bg-rose-50 has-[:checked]:bg-rose-100 has-[:checked]:border-rose-400">
+                            <input type="radio" name="caisse-sens" value="SORTIE" checked class="mr-2 accent-rose-600">
+                            <span class="font-bold text-rose-700">Sortie (Dépense)</span>
+                        </label>
+                        <label class="flex items-center justify-center p-2.5 border border-slate-200 rounded-xl cursor-pointer hover:bg-emerald-50 has-[:checked]:bg-emerald-100 has-[:checked]:border-emerald-400">
+                            <input type="radio" name="caisse-sens" value="ENTREE" class="mr-2 accent-emerald-600">
+                            <span class="font-bold text-emerald-700">Entrée (Monnaie)</span>
+                        </label>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Montant (FCFA) *</label>
+                    <input type="number" id="caisse-form-amount" min="1" required placeholder="ex: 1500" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Motif / Déplacement *</label>
+                    <input type="text" id="caisse-form-motif" required placeholder="ex: Déjeuner, Taxi, Fonds de roulement..." class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+                <div class="pt-3 flex justify-end space-x-2">
+                    <button type="button" onclick="closeModal('modal-caisse-mouvement')" class="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-medium">Annuler</button>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: BILAN DU SOIR -->
+    <div id="modal-bilan-soir" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-bold text-lg text-slate-900 flex items-center space-x-2">
+                    <i data-lucide="moon" class="w-5 h-5 text-amber-500"></i>
+                    <span>Bilan & Clôture du Soir</span>
+                </h3>
+                <button onclick="closeModal('modal-bilan-soir')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="bg-blue-50 p-3.5 rounded-xl border border-blue-100 text-xs text-blue-900 space-y-1">
+                <p>Caisse calculée par Juboo pour aujourd'hui : <strong id="bilan-attendu-text">0 FCFA</strong></p>
+                <p class="text-slate-600">Comptabilisez l'argent liquide réellement présent dans votre tiroir.</p>
+            </div>
+            <form onsubmit="handleBilanSoirSubmit(event)" class="space-y-3 text-sm">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Espèces comptées dans le tiroir (FCFA) *</label>
+                    <input type="number" id="bilan-form-compte" required min="0" placeholder="ex: 45000" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Note explicative (si écart)</label>
+                    <input type="text" id="bilan-form-note" placeholder="ex: Oublié d'inscrire le taxi de midi..." class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                </div>
+                <div class="pt-3 flex justify-end space-x-2">
+                    <button type="button" onclick="closeModal('modal-bilan-soir')" class="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-medium">Annuler</button>
+                    <button type="submit" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl shadow">Valider la clôture</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 4: ADD TONTINE -->
+    <div id="modal-add-tontine" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-bold text-lg text-slate-900 flex items-center space-x-2">
+                    <i data-lucide="users" class="w-5 h-5 text-amber-600"></i>
+                    <span>Créer une Tontine</span>
+                </h3>
+                <button onclick="closeModal('modal-add-tontine')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="handleAddTontine(event)" class="space-y-3 text-sm">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nom du Groupe *</label>
+                    <input type="text" id="tontine-form-name" required placeholder="ex: Tontine La Paix Dakar..." class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Cotisation par membre (FCFA) *</label>
+                    <input type="number" id="tontine-form-amount" min="100" required placeholder="ex: 10000" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Fréquence *</label>
+                    <select id="tontine-form-freq" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                        <option value="Hebdomadaire">Hebdomadaire (Chaque semaine)</option>
+                        <option value="Mensuelle">Mensuelle (Chaque mois)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre de membres initial *</label>
+                    <input type="number" id="tontine-form-members" min="2" value="5" required class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                </div>
+                <div class="pt-3 flex justify-end space-x-2">
+                    <button type="button" onclick="closeModal('modal-add-tontine')" class="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-medium">Annuler</button>
+                    <button type="submit" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl shadow">Créer la tontine</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 5: ADD PRODUCT -->
+    <div id="modal-add-product" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-bold text-lg text-slate-900 flex items-center space-x-2">
+                    <i data-lucide="package" class="w-5 h-5 text-purple-600"></i>
+                    <span>Ajouter un Produit au Stock</span>
+                </h3>
+                <button onclick="closeModal('modal-add-product')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="handleAddProduct(event)" class="space-y-3 text-sm">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nom du Produit *</label>
+                    <input type="text" id="prod-form-nom" required placeholder="ex: Riz Parfumé 50kg..." class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Quantité initiale</label>
+                        <input type="number" id="prod-form-qty" min="0" value="10" required class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Unité (ex: sac, pot)</label>
+                        <input type="text" id="prod-form-unite" placeholder="sacs" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Prix de Vente (FCFA)</label>
+                        <input type="number" id="prod-form-prix" placeholder="ex: 18000" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Seuil d'Alerte</label>
+                        <input type="number" id="prod-form-seuil" value="3" placeholder="3" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                    </div>
+                </div>
+                <div class="pt-3 flex justify-end space-x-2">
+                    <button type="button" onclick="closeModal('modal-add-product')" class="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-medium">Annuler</button>
+                    <button type="submit" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl shadow">Créer produit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 6: ADD LOAN -->
+    <div id="modal-add-loan" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-bold text-lg text-slate-900 flex items-center space-x-2">
+                    <i data-lucide="hand-coins" class="w-5 h-5 text-indigo-600"></i>
+                    <span>Noter un Prêt / Emprunt</span>
+                </h3>
+                <button onclick="closeModal('modal-add-loan')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="handleAddLoan(event)" class="space-y-3 text-sm">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nature de l'opération *</label>
+                    <select id="loan-form-type" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        <option value="LENDER">J'ai prêté de l'argent (On me doit)</option>
+                        <option value="BORROWER">J'ai emprunté de l'argent (Je dois)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nom du Contact *</label>
+                    <input type="text" id="loan-form-name" required placeholder="ex: Amadou Seck..." class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Montant (FCFA) *</label>
+                    <input type="number" id="loan-form-amount" min="1" required placeholder="ex: 25000" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Motif / Description</label>
+                    <input type="text" id="loan-form-desc" placeholder="ex: Prêt dépannage boutique" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                </div>
+                <div class="pt-3 flex justify-end space-x-2">
+                    <button type="button" onclick="closeModal('modal-add-loan')" class="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-medium">Annuler</button>
+                    <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 7: ADD CLIENT -->
+    <div id="modal-add-client" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-bold text-lg text-slate-900 flex items-center space-x-2">
+                    <i data-lucide="user-plus" class="w-5 h-5 text-emerald-600"></i>
+                    <span>Nouveau Contact Répertoire</span>
+                </h3>
+                <button onclick="closeModal('modal-add-client')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="handleAddClient(event)" class="space-y-3 text-sm">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nom du Contact *</label>
+                    <input type="text" id="client-form-name" required placeholder="ex: Ousmane Ba" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Repère / Surnom</label>
+                    <input type="text" id="client-form-knownas" placeholder="ex: Voisin de la mosquée" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Téléphone</label>
+                    <input type="tel" id="client-form-phone" placeholder="77 000 00 00" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Plafond Crédit (FCFA)</label>
+                    <input type="number" id="client-form-plafond" placeholder="0 = pas de limite" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                </div>
+                <div class="pt-3 flex justify-end space-x-2">
+                    <button type="button" onclick="closeModal('modal-add-client')" class="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-medium">Annuler</button>
+                    <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow">Ajouter contact</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN JAVASCRIPT LOGIC -->
+    <script>
+        // --- INITIAL DATA & LOCALSTORAGE STORE ---
+        const DEFAULT_DATA = {
+            debts: [
+                { id: 1, name: "Fatou Sow", phone: "776543210", amount: 4500, description: "2 sacs de riz 25kg", date: "2025-02-10", isPaid: false, dueDate: "2025-02-18", reliability: "RELIABLE" },
+                { id: 2, name: "Moussa Diop", phone: "781234567", amount: 12500, description: "Huile de palme + sucre", date: "2025-02-12", isPaid: false, dueDate: "2025-02-15", reliability: "FREQUENT_DELAY" },
+                { id: 3, name: "Awa Ndiaye", phone: "709876543", amount: 3000, description: "Produits de beauté", date: "2025-02-01", isPaid: true, dueDate: "2025-02-05", reliability: "RELIABLE" }
+            ],
+            caisse: {
+                soldeTheorique: 45000,
+                lastBilanDate: "2025-02-14",
+                mouvements: [
+                    { id: 1, sens: "ENTREE", amount: 10000, motif: "Fonds de caisse du matin", date: "2025-02-15 08:00" },
+                    { id: 2, sens: "SORTIE", amount: 2500, motif: "Déjeuner du boutiquier", date: "2025-02-15 13:30" },
+                    { id: 3, sens: "SORTIE", amount: 1500, motif: "Course Taxi livraison", date: "2025-02-15 15:45" }
+                ]
+            },
+            tontines: [
+                {
+                    id: 1,
+                    name: "Tontine La Paix - Medina",
+                    contributionAmount: 10000,
+                    frequency: "Hebdomadaire",
+                    totalMembers: 6,
+                    cagnotteTotal: 60000,
+                    members: [
+                        { name: "Fatou Sow", paid: true, won: false },
+                        { name: "Moussa Diop", paid: true, won: true },
+                        { name: "Mariama Diallo", paid: false, won: false },
+                        { name: "Ousmane Ba", paid: true, won: false },
+                        { name: "Khadija Faye", paid: false, won: false },
+                        { name: "Boutiquier (Vous)", paid: true, won: false }
+                    ]
+                }
+            ],
+            loans: [
+                { id: 1, personName: "Cheikh Fall", amount: 20000, isLender: true, description: "Avance loyer boutique", dueDate: "2025-02-28", isPaid: false },
+                { id: 2, personName: "Grossiste Diagne", amount: 50000, isLender: false, description: "Achat marchandise à crédit", dueDate: "2025-03-05", isPaid: false }
+            ],
+            products: [
+                { id: 1, nom: "Riz Parfumé 50kg", quantite: 14, unite: "sacs", prixVente: 19500, seuil: 3 },
+                { id: 2, nom: "Huile de Tournesol 5L", quantite: 2, unite: "bidons", prixVente: 6500, seuil: 5 },
+                { id: 3, nom: "Sucre En Poudre 1kg", quantite: 25, unite: "paquets", prixVente: 750, seuil: 10 }
+            ],
+            clients: [
+                { id: 1, name: "Fatou Sow", knownAs: "Voisine de la boulangerie", phone: "776543210", plafond: 15000 },
+                { id: 2, name: "Moussa Diop", knownAs: "Chauffeur de taxi", phone: "781234567", plafond: 20000 }
+            ],
+            logs: [
+                { id: 1, text: "Application Web Juboo initialisée", date: "Aujourd'hui", type: "INFO" }
+            ]
+        };
+
+        // Current App State
+        let state = JSON.parse(localStorage.getItem('juboo_web_db')) || DEFAULT_DATA;
+
+        function saveState() {
+            localStorage.setItem('juboo_web_db', JSON.stringify(state));
+            updateAllUI();
+        }
+
+        function resetDemoData() {
+            if (confirm("Réinitialiser toutes les données aux valeurs de démonstration ?")) {
+                state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+                saveState();
+            }
+        }
+
+        // --- TAB SWITCHING LOGIC ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.nav-tab-btn').forEach(el => {
+                el.classList.remove('active-tab');
+                el.classList.add('border-transparent');
+            });
+
+            const targetContent = document.getElementById(`tab-${tabId}`);
+            const targetBtn = document.getElementById(`tab-btn-${tabId}`);
+
+            if (targetContent) targetContent.classList.remove('hidden');
+            if (targetBtn) {
+                targetBtn.classList.add('active-tab');
+                targetBtn.classList.remove('border-transparent');
+            }
+        }
+
+        // --- MODAL UTILS ---
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            if (modal) modal.classList.add('hidden');
+        }
+
+        // --- FORMATTERS ---
+        function formatFCFA(amount) {
+            return new Intl.NumberFormat('fr-FR').format(amount) + ' FCFA';
+        }
+
+        // --- UI RENDER FUNCTIONS ---
+        function updateAllUI() {
+            renderHeaderAndKPIs();
+            renderRecentFeed();
+            renderDebts();
+            renderCaisse();
+            renderTontines();
+            renderLoans();
+            renderStock();
+            renderClients();
+            lucide.createIcons();
+        }
+
+        function renderHeaderAndKPIs() {
+            // Calculate totals
+            const totalDebts = state.debts.filter(d => !d.isPaid).reduce((sum, d) => sum + Number(d.amount), 0);
+            const totalMouvements = state.caisse.mouvements.reduce((sum, m) => sum + (m.sens === 'ENTREE' ? Number(m.amount) : -Number(m.amount)), 0);
+            const caisseEstimee = state.caisse.soldeTheorique + totalMouvements;
+
+            const activeTontinesCount = state.tontines.length;
+            const stockAlerts = state.products.filter(p => p.quantite <= p.seuil).length;
+
+            // Header Ticker
+            document.getElementById('header-total-debts').innerText = formatFCFA(totalDebts);
+            document.getElementById('header-caisse-total').innerText = formatFCFA(caisseEstimee);
+            document.getElementById('header-tontines-count').innerText = activeTontinesCount;
+
+            // Dashboard KPIs
+            document.getElementById('dash-total-debts').innerText = formatFCFA(totalDebts);
+            document.getElementById('dash-debt-count').innerText = state.debts.filter(d => !d.isPaid).length;
+            document.getElementById('dash-caisse-total').innerText = formatFCFA(caisseEstimee);
+            document.getElementById('dash-last-bilan-date').innerText = state.caisse.lastBilanDate || "Aucun";
+
+            const tontineTotalCagnotte = state.tontines.reduce((sum, t) => sum + (t.contributionAmount * t.totalMembers), 0);
+            document.getElementById('dash-tontine-total').innerText = formatFCFA(tontineTotalCagnotte);
+            document.getElementById('dash-tontine-active-count').innerText = activeTontinesCount;
+            document.getElementById('dash-stock-alerts-count').innerText = stockAlerts;
+
+            // Badge count
+            document.getElementById('badge-debts-count').innerText = state.debts.filter(d => !d.isPaid).length;
+            document.getElementById('bilan-attendu-text').innerText = formatFCFA(caisseEstimee);
+        }
+
+        function renderRecentFeed() {
+            const container = document.getElementById('recent-feed-container');
+            if (state.logs.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">Aucune activité récente</p>`;
+                return;
+            }
+
+            container.innerHTML = state.logs.slice().reverse().map(log => `
+                <div class="flex items-start space-x-3 p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+                    <div class="p-2 bg-emerald-100 text-emerald-700 rounded-lg shrink-0 mt-0.5">
+                        <i data-lucide="activity" class="w-4 h-4"></i>
+                    </div>
+                    <div class="flex-1">
+                        <p class="font-semibold text-slate-800">${log.text}</p>
+                        <span class="text-slate-400 text-[10px] mt-0.5 block">${log.date}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderDebts() {
+            const search = document.getElementById('debt-search-input')?.value.toLowerCase() || "";
+            const filter = document.getElementById('debt-filter-status')?.value || "ALL";
+
+            let filtered = state.debts.filter(d => {
+                const matchSearch = d.name.toLowerCase().includes(search) || (d.phone && d.phone.includes(search));
+                if (filter === "UNPAID") return matchSearch && !d.isPaid;
+                if (filter === "PAID") return matchSearch && d.isPaid;
+                return matchSearch;
+            });
+
+            const tbody = document.getElementById('debts-table-body');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400 text-xs">Aucune ardoise trouvée</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(d => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="p-4">
+                        <div class="font-bold text-slate-900">${d.name}</div>
+                        <div class="text-xs text-slate-400 flex items-center space-x-1">
+                            <i data-lucide="phone" class="w-3 h-3"></i>
+                            <span>${d.phone || 'Pas de numéro'}</span>
+                        </div>
+                    </td>
+                    <td class="p-4 font-black text-slate-900">${formatFCFA(d.amount)}</td>
+                    <td class="p-4 text-slate-600 text-xs">${d.description || 'Achat à crédit'}</td>
+                    <td class="p-4">
+                        ${d.isPaid ? `
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                                <i data-lucide="check-circle" class="w-3 h-3 mr-1"></i> Soldée
+                            </span>
+                        ` : `
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+                                <i data-lucide="clock" class="w-3 h-3 mr-1"></i> En cours
+                            </span>
+                        `}
+                    </td>
+                    <td class="p-4 text-xs text-slate-500">${d.dueDate || 'Non définie'}</td>
+                    <td class="p-4 text-right space-x-1">
+                        ${!d.isPaid ? `
+                            <button onclick="markDebtPaid(${d.id})" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold shadow transition">
+                                Payé
+                            </button>
+                            <button onclick="sendRelanceWhatsApp('${d.name}', '${d.phone}', ${d.amount})" class="px-2.5 py-1 bg-green-500 hover:bg-green-600 text-white rounded-lg text-xs font-semibold shadow transition inline-flex items-center">
+                                <i data-lucide="message-square" class="w-3 h-3 mr-1"></i> Relancer
+                            </button>
+                        ` : `
+                            <span class="text-xs text-slate-400 italic">Terminé</span>
+                        `}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function markDebtPaid(id) {
+            const debt = state.debts.find(d => d.id === id);
+            if (debt) {
+                debt.isPaid = true;
+                // Add positive cash entry
+                state.caisse.mouvements.push({
+                    id: Date.now(),
+                    sens: 'ENTREE',
+                    amount: debt.amount,
+                    motif: `Règlement ardoise ${debt.name}`,
+                    date: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+                });
+                state.logs.push({
+                    id: Date.now(),
+                    text: `Règlement d'ardoise de ${formatFCFA(debt.amount)} reçu de ${debt.name}`,
+                    date: 'À l\'instant',
+                    type: 'SUCCESS'
+                });
+                saveState();
+            }
+        }
+
+        function sendRelanceWhatsApp(name, phone, amount) {
+            const cleanPhone = phone ? phone.replace(/[^0-9]/g, '') : '';
+            const msg = `Bonjour ${name}, petit rappel amical concernant votre crédit en cours chez Juboo d'un montant de ${formatFCFA(amount)}. Merci de procéder au règlement dès que possible !`;
+            if (cleanPhone) {
+                window.open(`https://wa.me/221${cleanPhone}?text=${encodeURIComponent(msg)}`, '_blank');
+            } else {
+                alert(`Relance simulée pour ${name} :\n\n"${msg}"`);
+            }
+        }
+
+        function handleAddDebt(e) {
+            e.preventDefault();
+            const name = document.getElementById('debt-form-name').value;
+            const phone = document.getElementById('debt-form-phone').value;
+            const amount = Number(document.getElementById('debt-form-amount').value);
+            const description = document.getElementById('debt-form-desc').value;
+            const dueDate = document.getElementById('debt-form-duedate').value;
+
+            state.debts.push({
+                id: Date.now(),
+                name,
+                phone,
+                amount,
+                description,
+                date: new Date().toISOString().split('T')[0],
+                isPaid: false,
+                dueDate
+            });
+
+            state.logs.push({
+                id: Date.now(),
+                text: `Nouvelle ardoise inscrite : ${name} (${formatFCFA(amount)})`,
+                date: 'À l\'instant',
+                type: 'INFO'
+            });
+
+            closeModal('modal-add-debt');
+            saveState();
+        }
+
+        function renderCaisse() {
+            const tbody = document.getElementById('caisse-table-body');
+            const totalEntrees = state.caisse.mouvements.filter(m => m.sens === 'ENTREE').reduce((s, m) => s + Number(m.amount), 0);
+            const totalSorties = state.caisse.mouvements.filter(m => m.sens === 'SORTIE').reduce((s, m) => s + Number(m.amount), 0);
+
+            document.getElementById('caisse-stat-entrees').innerText = formatFCFA(totalEntrees);
+            document.getElementById('caisse-stat-sorties').innerText = formatFCFA(totalSorties);
+
+            if (state.caisse.mouvements.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400 text-xs">Aucun mouvement de caisse enregistré aujourd'hui</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = state.caisse.mouvements.slice().reverse().map(m => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="p-4">
+                        ${m.sens === 'ENTREE' ? `
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                                <i data-lucide="arrow-down-left" class="w-3 h-3 mr-1"></i> Entrée
+                            </span>
+                        ` : `
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800">
+                                <i data-lucide="arrow-up-right" class="w-3 h-3 mr-1"></i> Sortie
+                            </span>
+                        `}
+                    </td>
+                    <td class="p-4 font-semibold text-slate-800">${m.motif}</td>
+                    <td class="p-4 font-black ${m.sens === 'ENTREE' ? 'text-emerald-600' : 'text-rose-600'}">
+                        ${m.sens === 'ENTREE' ? '+' : '-'}${formatFCFA(m.amount)}
+                    </td>
+                    <td class="p-4 text-xs text-slate-400">${m.date}</td>
+                    <td class="p-4 text-right">
+                        <button onclick="deleteCaisseMouvement(${m.id})" class="text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function handleAddCaisseMouvement(e) {
+            e.preventDefault();
+            const sens = document.querySelector('input[name="caisse-sens"]:checked').value;
+            const amount = Number(document.getElementById('caisse-form-amount').value);
+            const motif = document.getElementById('caisse-form-motif').value;
+
+            state.caisse.mouvements.push({
+                id: Date.now(),
+                sens,
+                amount,
+                motif,
+                date: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+            });
+
+            state.logs.push({
+                id: Date.now(),
+                text: `Mouvement caisse (${sens}) : ${motif} (${formatFCFA(amount)})`,
+                date: 'À l\'instant',
+                type: 'INFO'
+            });
+
+            closeModal('modal-caisse-mouvement');
+            saveState();
+        }
+
+        function deleteCaisseMouvement(id) {
+            state.caisse.mouvements = state.caisse.mouvements.filter(m => m.id !== id);
+            saveState();
+        }
+
+        function handleBilanSoirSubmit(e) {
+            e.preventDefault();
+            const compte = Number(document.getElementById('bilan-form-compte').value);
+            const note = document.getElementById('bilan-form-note').value;
+
+            const totalMouvements = state.caisse.mouvements.reduce((sum, m) => sum + (m.sens === 'ENTREE' ? Number(m.amount) : -Number(m.amount)), 0);
+            const attendu = state.caisse.soldeTheorique + totalMouvements;
+            const ecart = compte - attendu;
+
+            state.caisse.lastBilanDate = new Date().toISOString().split('T')[0];
+            document.getElementById('caisse-stat-ecart').innerText = formatFCFA(ecart);
+            if (ecart === 0) {
+                document.getElementById('caisse-stat-ecart').className = "text-2xl font-black text-emerald-600 mt-2";
+            } else {
+                document.getElementById('caisse-stat-ecart').className = "text-2xl font-black text-rose-600 mt-2";
+            }
+
+            state.logs.push({
+                id: Date.now(),
+                text: `Bilan du soir clôturé. Compté: ${formatFCFA(compte)}, Écart: ${formatFCFA(ecart)} ${note ? '('+note+')' : ''}`,
+                date: 'À l\'instant',
+                type: 'SUMMARY'
+            });
+
+            alert(`Bilan du soir validé !\n\nCaisse attendue : ${formatFCFA(attendu)}\nCaisse comptée : ${formatFCFA(compte)}\nÉcart : ${formatFCFA(ecart)}`);
+
+            closeModal('modal-bilan-soir');
+            saveState();
+        }
+
+        function renderTontines() {
+            const container = document.getElementById('tontine-grid-container');
+            if (state.tontines.length === 0) {
+                container.innerHTML = `<div class="col-span-2 p-8 text-center text-slate-400 bg-white rounded-2xl border border-slate-200">Aucune tontine active</div>`;
+                return;
+            }
+
+            container.innerHTML = state.tontines.map(t => {
+                const totalCagnotte = t.contributionAmount * t.totalMembers;
+                return `
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <div>
+                                <h3 class="font-bold text-lg text-slate-900">${t.name}</h3>
+                                <p class="text-xs text-slate-500">${t.frequency} • ${t.totalMembers} membres</p>
+                            </div>
+                            <span class="px-3 py-1 bg-amber-100 text-amber-800 rounded-full text-xs font-extrabold">
+                                Cagnotte: ${formatFCFA(totalCagnotte)}
+                            </span>
+                        </div>
+
+                        <div class="space-y-2">
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Statut des Cotisations (Ce tour)</h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                ${t.members.map((m, idx) => `
+                                    <div class="flex items-center justify-between p-2.5 rounded-xl border ${m.paid ? 'bg-emerald-50 border-emerald-100 text-emerald-900' : 'bg-slate-50 border-slate-200 text-slate-700'} text-xs">
+                                        <div class="flex items-center space-x-2">
+                                            <i data-lucide="${m.paid ? 'check-circle-2' : 'clock'}" class="w-4 h-4 ${m.paid ? 'text-emerald-600' : 'text-slate-400'}"></i>
+                                            <span class="font-semibold">${m.name}</span>
+                                        </div>
+                                        <button onclick="toggleTontineMemberPaid(${t.id}, ${idx})" class="text-[10px] underline font-bold text-slate-500 hover:text-slate-800">
+                                            ${m.paid ? 'Annuler' : 'Noter Payé'}
+                                        </button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div class="pt-2 flex justify-end">
+                            <button onclick="drawTontineWinner(${t.id})" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow transition flex items-center space-x-1.5">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                                <span>Tirer au sort le gagnant</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function handleAddTontine(e) {
+            e.preventDefault();
+            const name = document.getElementById('tontine-form-name').value;
+            const amount = Number(document.getElementById('tontine-form-amount').value);
+            const freq = document.getElementById('tontine-form-freq').value;
+            const count = Number(document.getElementById('tontine-form-members').value);
+
+            const members = [];
+            for (let i = 1; i <= count; i++) {
+                members.push({ name: `Membre ${i}`, paid: false, won: false });
+            }
+
+            state.tontines.push({
+                id: Date.now(),
+                name,
+                contributionAmount: amount,
+                frequency: freq,
+                totalMembers: count,
+                members
+            });
+
+            closeModal('modal-add-tontine');
+            saveState();
+        }
+
+        function toggleTontineMemberPaid(tontineId, memberIdx) {
+            const t = state.tontines.find(x => x.id === tontineId);
+            if (t && t.members[memberIdx]) {
+                t.members[memberIdx].paid = !t.members[memberIdx].paid;
+                saveState();
+            }
+        }
+
+        function drawTontineWinner(tontineId) {
+            const t = state.tontines.find(x => x.id === tontineId);
+            if (!t) return;
+            const pending = t.members.filter(m => !m.won);
+            if (pending.length === 0) {
+                alert("Tous les membres ont déjà remporté leur tour de tontine !");
+                return;
+            }
+            const winner = pending[Math.floor(Math.random() * pending.length)];
+            winner.won = true;
+            alert(`🎉 Le gagnant de ce tour pour "${t.name}" est : ${winner.name} !\n\nCagnotte remportée : ${formatFCFA(t.contributionAmount * t.totalMembers)}`);
+            saveState();
+        }
+
+        function renderLoans() {
+            const tbody = document.getElementById('loans-table-body');
+            if (state.loans.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400 text-xs">Aucun prêt enregistre</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = state.loans.map(l => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="p-4">
+                        ${l.isLender ? `
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">
+                                J'ai prêté (À recevoir)
+                            </span>
+                        ` : `
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-800">
+                                J'ai emprunté (À rembourser)
+                            </span>
+                        `}
+                    </td>
+                    <td class="p-4 font-bold text-slate-900">${l.personName}</td>
+                    <td class="p-4 font-black text-slate-900">${formatFCFA(l.amount)}</td>
+                    <td class="p-4 text-xs text-slate-500">${l.description || '-'}</td>
+                    <td class="p-4 text-xs text-slate-500">${l.dueDate || '-'}</td>
+                    <td class="p-4 text-right">
+                        ${!l.isPaid ? `
+                            <button onclick="markLoanPaid(${l.id})" class="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold shadow transition">
+                                Marquer réglé
+                            </button>
+                        ` : `
+                            <span class="text-xs text-emerald-600 font-bold">Réglé</span>
+                        `}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function handleAddLoan(e) {
+            e.preventDefault();
+            const type = document.getElementById('loan-form-type').value;
+            const personName = document.getElementById('loan-form-name').value;
+            const amount = Number(document.getElementById('loan-form-amount').value);
+            const description = document.getElementById('loan-form-desc').value;
+
+            state.loans.push({
+                id: Date.now(),
+                personName,
+                amount,
+                isLender: type === 'LENDER',
+                description,
+                isPaid: false
+            });
+
+            closeModal('modal-add-loan');
+            saveState();
+        }
+
+        function markLoanPaid(id) {
+            const loan = state.loans.find(l => l.id === id);
+            if (loan) {
+                loan.isPaid = true;
+                saveState();
+            }
+        }
+
+        function renderStock() {
+            const tbody = document.getElementById('stock-table-body');
+            if (state.products.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400 text-xs">Aucun produit en stock</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = state.products.map(p => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="p-4 font-bold text-slate-900">${p.nom}</td>
+                    <td class="p-4 font-black text-slate-900">${p.quantite} ${p.unite || 'unités'}</td>
+                    <td class="p-4 text-slate-700 font-semibold">${p.prixVente ? formatFCFA(p.prixVente) : '-'}</td>
+                    <td class="p-4 text-xs text-slate-500">${p.seuil} ${p.unite || 'unités'}</td>
+                    <td class="p-4">
+                        ${p.quantite <= p.seuil ? `
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800">
+                                <i data-lucide="alert-triangle" class="w-3 h-3 mr-1"></i> Stock Faible
+                            </span>
+                        ` : `
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                                En Stock
+                            </span>
+                        `}
+                    </td>
+                    <td class="p-4 text-right space-x-1">
+                        <button onclick="adjustStock(${p.id}, 1)" class="px-2 py-1 bg-slate-200 hover:bg-slate-300 rounded-lg text-xs font-bold">+</button>
+                        <button onclick="adjustStock(${p.id}, -1)" class="px-2 py-1 bg-slate-200 hover:bg-slate-300 rounded-lg text-xs font-bold">-</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function handleAddProduct(e) {
+            e.preventDefault();
+            const nom = document.getElementById('prod-form-nom').value;
+            const qty = Number(document.getElementById('prod-form-qty').value);
+            const unite = document.getElementById('prod-form-unite').value;
+            const prix = Number(document.getElementById('prod-form-prix').value);
+            const seuil = Number(document.getElementById('prod-form-seuil').value);
+
+            state.products.push({
+                id: Date.now(),
+                nom,
+                quantite: qty,
+                unite,
+                prixVente: prix,
+                seuil
+            });
+
+            closeModal('modal-add-product');
+            saveState();
+        }
+
+        function adjustStock(id, delta) {
+            const p = state.products.find(x => x.id === id);
+            if (p) {
+                p.quantite = Math.max(0, p.quantite + delta);
+                saveState();
+            }
+        }
+
+        function renderClients() {
+            const tbody = document.getElementById('clients-table-body');
+            if (state.clients.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400 text-xs">Aucun contact enregistré</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = state.clients.map(c => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="p-4 font-bold text-slate-900">${c.name}</td>
+                    <td class="p-4 text-xs text-slate-500">${c.knownAs || '-'}</td>
+                    <td class="p-4 text-xs font-mono text-slate-700">${c.phone || '-'}</td>
+                    <td class="p-4 text-xs font-semibold text-slate-800">${c.plafond ? formatFCFA(c.plafond) : 'Pas de plafond'}</td>
+                    <td class="p-4 text-right">
+                        <button onclick="deleteClient(${c.id})" class="text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function handleAddClient(e) {
+            e.preventDefault();
+            const name = document.getElementById('client-form-name').value;
+            const knownAs = document.getElementById('client-form-knownas').value;
+            const phone = document.getElementById('client-form-phone').value;
+            const plafond = Number(document.getElementById('client-form-plafond').value);
+
+            state.clients.push({
+                id: Date.now(),
+                name,
+                knownAs,
+                phone,
+                plafond
+            });
+
+            closeModal('modal-add-client');
+            saveState();
+        }
+
+        function deleteClient(id) {
+            state.clients = state.clients.filter(c => c.id !== id);
+            saveState();
+        }
+
+        // --- BACKUP & EXPORT/IMPORT ---
+        function exportData() {
+            const jsonStr = JSON.stringify(state, null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `juboo_web_backup_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importData(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                try {
+                    const data = JSON.parse(evt.target.result);
+                    if (data && data.debts && data.caisse) {
+                        state = data;
+                        saveState();
+                        alert("Sauvegarde importée avec succès !");
+                    } else {
+                        alert("Fichier de sauvegarde invalide.");
+                    }
+                } catch(err) {
+                    alert("Erreur lors de la lecture du fichier JSON.");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // --- INITIAL LOAD ---
+        document.addEventListener('DOMContentLoaded', () => {
+            updateAllUI();
+        });
+    </script>
+</body>
+</html>
